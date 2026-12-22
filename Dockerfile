@@ -1,5 +1,5 @@
 # --- BUILDER STAGE ---
-FROM python:3.10-bookworm AS builder
+FROM python:3.10-trixie AS builder
 
 WORKDIR /install
 
@@ -14,7 +14,7 @@ COPY requirements.lock .
 RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r requirements.lock
 
 # --- RUNTIME STAGE ---
-FROM python:3.10-slim-bookworm AS runtime
+FROM python:3.10-slim-trixie AS runtime
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends bash ca-certificates curl \
