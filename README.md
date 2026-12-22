@@ -61,6 +61,12 @@ AWS_REGION="us-east-1"
 pip install -r requirements.txt
 ```
 
+O Docker instala versões com hashes fixos de `requirements.lock`. Ao alterar
+`requirements.txt`, regenere o lock com Python 3.10:
+```bash
+pip-compile --generate-hashes --allow-unsafe --output-file requirements.lock requirements.txt
+```
+
 **4. Inicie o Serviço:**
 ```bash
 gunicorn --bind 0.0.0.0:8005 app:app
