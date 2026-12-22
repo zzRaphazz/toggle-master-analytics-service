@@ -10,9 +10,8 @@ RUN apt-get update \
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+COPY requirements.lock .
+RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r requirements.lock
 
 # --- RUNTIME STAGE ---
 FROM python:3.10-slim-bookworm AS runtime

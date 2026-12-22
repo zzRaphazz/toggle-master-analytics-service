@@ -1,6 +1,7 @@
 import importlib
 import json
 import os
+import runpy
 from unittest.mock import Mock, patch
 
 import pytest
@@ -93,3 +94,20 @@ def test_process_message_does_not_delete_invalid_json(service):
 
     service.dynamodb_client.put_item.assert_not_called()
     service.sqs_client.delete_message.assert_not_called()
+
+
+def test_development_server_binds_to_loopback(monkeypatch):
+    monkeypatch.setenv("PORT", "8005")
+    with patch.dict(
+        os.environ,
+        {
+            "AWS_REGION": "us-east-1",
+            "AWS_SQS_URL": "https://sqs.example.test/queue",
+            "AWS_DYNAMODB_TABLE": "evaluation-events",
+        },
+    ), patch("boto3.Session") as session_factory, patch("threading.Thread"):
+        session_factory.return_value.client.side_effect = [Mock(), Mock()]
+        with patch("flask.Flask.run") as run:
+            runpy.run_module("app", run_name="__main__")
+
+    run.assert_called_once_with(host="127.0.0.1", port=8005, debug=False)
